@@ -70,7 +70,7 @@ const Dashboard = () => {
     },
     {
       title: "Crop Advisor",
-      description: "AI-powered crop recommendations",
+      description: "Smart crop recommendations",
       icon: Sprout,
       path: "/crop-advisor",
       color: "bg-gradient-to-r from-blue-500 to-blue-600"
@@ -224,6 +224,60 @@ const Dashboard = () => {
           </div>
         </div>
 
+        {/* Additional Navigation Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <Card 
+            className="shadow-card hover:shadow-elevated transition-shadow cursor-pointer group"
+            onClick={() => navigate("/yield-predictor")}
+          >
+            <CardContent className="p-6 text-center">
+              <div className="p-3 bg-gradient-to-r from-orange-500 to-orange-600 rounded-lg text-white mx-auto w-fit mb-4">
+                <BarChart3 className="h-6 w-6" />
+              </div>
+              <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors mb-2">
+                Yield Predictor
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                Track predicted yield for {topCrop.name}
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card 
+            className="shadow-card hover:shadow-elevated transition-shadow cursor-pointer group"
+            onClick={() => navigate("/notification-alerts")}
+          >
+            <CardContent className="p-6 text-center">
+              <div className="p-3 bg-gradient-to-r from-red-500 to-red-600 rounded-lg text-white mx-auto w-fit mb-4">
+                <Bell className="h-6 w-6" />
+              </div>
+              <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors mb-2">
+                Notification Alerts
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                Weather alerts & farming advisories
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card 
+            className="shadow-card hover:shadow-elevated transition-shadow cursor-pointer group"
+            onClick={() => navigate("/fertiliser-optimisation")}
+          >
+            <CardContent className="p-6 text-center">
+              <div className="p-3 bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-lg text-white mx-auto w-fit mb-4">
+                <Sprout className="h-6 w-6" />
+              </div>
+              <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors mb-2">
+                Fertiliser Optimisation
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                NPK recommendations & pesticide advice
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
         {/* Additional Features */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card className="shadow-card">
@@ -266,29 +320,29 @@ const Dashboard = () => {
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <TrendingUp className="h-5 w-5" />
-                <span>Yield Predictor</span>
+                <span>Farm Analytics</span>
               </CardTitle>
               <CardDescription>
-                Expected yield based on past 7 days weather & conditions
+                Insights and trends for your farm
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
                 <div className="p-3 bg-success/10 rounded-lg border border-success/20">
                   <p className="text-sm font-medium text-success-foreground">
-                    📈 Predicted Yield: 2,850 kg/hectare for {topCrop.name}
+                    📈 Farm Health Score: 82%
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    87% confidence score based on weather & soil data
+                    Excellent conditions for {topCrop.name}
                   </p>
                 </div>
                 <Button 
                   variant="outline" 
                   size="sm" 
                   className="w-full"
-                  onClick={() => navigate("/yield-predictor")}
+                  onClick={() => navigate("/crop-advisor")}
                 >
-                  View Detailed Analysis
+                  View Full Analysis
                 </Button>
               </div>
             </CardContent>

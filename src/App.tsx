@@ -3,12 +3,17 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { LocationProvider } from "./contexts/LocationContext";
 import Login from "./pages/Login";
 import ProfileSetup from "./pages/ProfileSetup";
 import Dashboard from "./pages/Dashboard";
+import LocationSelector from "./pages/LocationSelector";
 import MarketAnalysis from "./pages/MarketAnalysis";
 import CropSuitability from "./pages/CropSuitability";
 import CropAdvisor from "./pages/CropAdvisor";
+import YieldPredictor from "./pages/YieldPredictor";
+import NotificationAlerts from "./pages/NotificationAlerts";
+import FertiliserOptimisation from "./pages/FertiliserOptimisation";
 import Infrastructure from "./pages/Infrastructure";
 import WaterFootprint from "./pages/WaterFootprint";
 import Weather from "./pages/Weather";
@@ -31,6 +36,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <LocationProvider>
         <Routes>
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/login" element={<Login />} />
@@ -115,6 +121,38 @@ const App = () => (
             } 
           />
           <Route 
+            path="/location-selector" 
+            element={
+              <ProtectedRoute>
+                <LocationSelector />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/yield-predictor" 
+            element={
+              <ProtectedRoute>
+                <YieldPredictor />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/notification-alerts" 
+            element={
+              <ProtectedRoute>
+                <NotificationAlerts />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/fertiliser-optimisation" 
+            element={
+              <ProtectedRoute>
+                <FertiliserOptimisation />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
             path="/help" 
             element={
               <ProtectedRoute>
@@ -125,6 +163,7 @@ const App = () => (
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </LocationProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
