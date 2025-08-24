@@ -18,11 +18,8 @@ const Header = ({ showLogo = true, title }: HeaderProps) => {
               </div>
               <div className="text-primary-foreground">
                 <h1 className="text-xl font-heading font-bold tracking-tight">
-                  Digital Agriculture Advisor
+                  Smart Krishi Advisor
                 </h1>
-                <p className="text-xs text-primary-foreground/80">
-                  Government of India Initiative
-                </p>
               </div>
             </div>
           )}

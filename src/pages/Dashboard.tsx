@@ -25,7 +25,6 @@ interface UserProfile {
   village: string;
   farmSize: string;
   soilType: string;
-  mainCrop: string;
 }
 
 const Dashboard = () => {
@@ -92,6 +91,15 @@ const Dashboard = () => {
     }
   ];
 
+  // AI Crop Recommendations
+  const recommendedCrops = [
+    { name: "Orange", suitability: 53, price: "₹12,000", market: "Adimali" },
+    { name: "Coconut", suitability: 20, price: "₹14,000", market: "Tumkur" },
+    { name: "Pomegranate", suitability: 7, price: "₹18,000", market: "Durg" }
+  ];
+
+  const topCrop = recommendedCrops[0];
+
   const insightCards = [
     {
       title: "Today's Weather",
@@ -102,22 +110,22 @@ const Dashboard = () => {
     },
     {
       title: "Market Alert",
-      value: "₹2,450",
-      description: `${userProfile.mainCrop} price per quintal`,
+      value: topCrop.price,
+      description: `${topCrop.name} price per quintal`,
       icon: BarChart3,
       trend: "+5% from last week"
     },
     {
-      title: "Water Status",
+      title: "Water Status", 
       value: "Adequate",
-      description: "Groundwater levels normal",
+      description: `Sufficient for ${topCrop.name} cultivation`,
       icon: Droplets,
       trend: "Stable for season"
     },
     {
       title: "Farm Score",
       value: "82%",
-      description: "Overall farm health",
+      description: `Optimized for ${topCrop.name} (${topCrop.suitability}%)`,
       icon: Sprout,
       trend: "+8% this month"
     }
@@ -141,9 +149,30 @@ const Dashboard = () => {
             {getWeatherGreeting()}, {userProfile.name}!
           </h1>
           
-          <p className="text-muted-foreground">
-            {getRoleTitle(userProfile.role)} • {userProfile.farmSize} acres • {userProfile.mainCrop}
+          <p className="text-muted-foreground mb-3">
+            {getRoleTitle(userProfile.role)} • {userProfile.farmSize} acres • {userProfile.soilType} soil
           </p>
+
+          {/* Recommended Crop Header */}
+          <div className="bg-primary/10 border border-primary/20 rounded-lg p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-semibold text-primary">
+                  Recommended Crop: {topCrop.name} ({topCrop.suitability}%)
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Based on your soil, location & weather conditions
+                </p>
+              </div>
+              <Button 
+                variant="secondary" 
+                size="sm"
+                onClick={() => navigate("/crop-advisor")}
+              >
+                View Details
+              </Button>
+            </div>
+          </div>
         </div>
 
         {/* Quick Insights */}
@@ -201,7 +230,7 @@ const Dashboard = () => {
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <Building2 className="h-5 w-5" />
-                <span>Government Schemes</span>
+                <span>Government Schemes & Subsidies</span>
               </CardTitle>
               <CardDescription>
                 Available schemes and subsidies for your area
@@ -221,6 +250,14 @@ const Dashboard = () => {
                   <span className="text-sm">Crop Insurance</span>
                   <Button size="sm" variant="secondary">Register</Button>
                 </div>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full"
+                  onClick={() => navigate("/government-schemes")}
+                >
+                  View All Schemes
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -239,7 +276,7 @@ const Dashboard = () => {
               <div className="space-y-3">
                 <div className="p-3 bg-success/10 rounded-lg border border-success/20">
                   <p className="text-sm font-medium text-success-foreground">
-                    ✅ Good time for {userProfile.mainCrop} sowing
+                    ✅ Good time for {topCrop.name} sowing
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
                     Based on weather and soil conditions

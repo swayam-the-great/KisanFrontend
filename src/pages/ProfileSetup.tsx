@@ -30,7 +30,7 @@ interface ProfileData {
   farmSize: string;
   soilType: SoilType;
   waterSource: WaterSource;
-  mainCrop: string;
+  
   
   // Step 4: Preferences
   language: string;
@@ -52,7 +52,7 @@ const ProfileSetup = () => {
     farmSize: "",
     soilType: "loamy",
     waterSource: "rainwater",
-    mainCrop: "",
+    
     language: "english",
     notifications: true
   });
@@ -137,10 +137,10 @@ const ProfileSetup = () => {
         }
         break;
       case 3:
-        if (!profileData.farmSize || !profileData.mainCrop) {
+        if (!profileData.farmSize) {
           toast({
             title: "Farm Details Required",
-            description: "Please provide your farm information",
+            description: "Please provide your farm size",
             variant: "destructive"
           });
           return false;
@@ -157,7 +157,7 @@ const ProfileSetup = () => {
     
     toast({
       title: "Profile Complete!",
-      description: "Welcome to Digital Agriculture Advisor",
+      description: "Welcome to Smart Krishi Advisor",
     });
     
     navigate("/dashboard");
@@ -327,28 +327,16 @@ const ProfileSetup = () => {
               {/* Step 3: Farm Information */}
               {currentStep === 3 && (
                 <div className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="farmSize">Farm Size (in acres) *</Label>
-                      <Input
-                        id="farmSize"
-                        value={profileData.farmSize}
-                        onChange={(e) => setProfileData({ ...profileData, farmSize: e.target.value })}
-                        placeholder="e.g., 5.5"
-                        type="number"
-                        step="0.1"
-                      />
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label htmlFor="mainCrop">Main Crop *</Label>
-                      <Input
-                        id="mainCrop"
-                        value={profileData.mainCrop}
-                        onChange={(e) => setProfileData({ ...profileData, mainCrop: e.target.value })}
-                        placeholder="e.g., Rice, Wheat, Cotton"
-                      />
-                    </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="farmSize">Farm Size (in acres) *</Label>
+                    <Input
+                      id="farmSize"
+                      value={profileData.farmSize}
+                      onChange={(e) => setProfileData({ ...profileData, farmSize: e.target.value })}
+                      placeholder="e.g., 5.5"
+                      type="number"
+                      step="0.1"
+                    />
                   </div>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
