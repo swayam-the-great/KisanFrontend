@@ -30,7 +30,6 @@ interface ProfileData {
   // Step 2: Location
   state: string;
   district: string;
-  village: string;
   
   // Step 3: Farm Info
   farmSize: string;
@@ -58,7 +57,6 @@ const ProfileSetup = () => {
     role: "farmer",
     state: "",
     district: "",
-    village: "",
     farmSize: "",
     soilType: "loamy",
     waterSource: "rainwater",
@@ -314,7 +312,7 @@ const ProfileSetup = () => {
                       <Globe className="h-8 w-8 text-primary-foreground" />
                     </div>
                     <h3 className="text-lg font-semibold mb-2">🌍 Select Your Location</h3>
-                    <p className="text-muted-foreground">Choose your state, district, or village to get region-specific recommendations</p>
+                    <p className="text-muted-foreground">Choose your district and state to get region-specific recommendations</p>
                   </div>
 
                   {/* Location Search */}
@@ -362,8 +360,7 @@ const ProfileSetup = () => {
                                         setProfileData({ 
                                           ...profileData, 
                                           state: locationData.state,
-                                          district: locationData.district,
-                                          village: ""
+                                          district: locationData.district
                                         });
                                         setOpen(false);
                                       }}
@@ -407,17 +404,6 @@ const ProfileSetup = () => {
                       </CardContent>
                     </Card>
                   )}
-
-                  {/* Village/City Input */}
-                  <div className="space-y-2">
-                    <Label htmlFor="village">Village/City (Optional)</Label>
-                    <Input
-                      id="village"
-                      value={profileData.village}
-                      onChange={(e) => setProfileData({ ...profileData, village: e.target.value })}
-                      placeholder="Enter your village or city name"
-                    />
-                  </div>
 
                   {/* Benefits Section */}
                   <div className="space-y-4">

@@ -22,7 +22,6 @@ interface UserProfile {
   role: string;
   state: string;
   district: string;
-  village: string;
   farmSize: string;
   soilType: string;
 }
@@ -141,7 +140,7 @@ const Dashboard = () => {
           <div className="flex items-center space-x-2 text-muted-foreground mb-2">
             <MapPin className="h-4 w-4" />
             <span className="text-sm">
-              {userProfile.village}, {userProfile.district}, {userProfile.state}
+              {userProfile.district}, {userProfile.state}
             </span>
           </div>
           
@@ -150,7 +149,7 @@ const Dashboard = () => {
           </h1>
           
           <p className="text-muted-foreground mb-3">
-            {getRoleTitle(userProfile.role)} • {userProfile.farmSize} acres • {userProfile.soilType} soil
+            {getRoleTitle(userProfile.role)} • {userProfile.farmSize} acres
           </p>
 
           {/* Recommended Crop Header */}

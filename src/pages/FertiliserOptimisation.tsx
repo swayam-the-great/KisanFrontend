@@ -51,42 +51,10 @@ interface WaterOptimization {
 
 const FertiliserOptimisation = () => {
   const { userLocation } = useLocation();
-  const [selectedCrop, setSelectedCrop] = useState("cotton");
-  const [selectedStage, setSelectedStage] = useState("flowering");
+  const [selectedCrop, setSelectedCrop] = useState("wheat");
+  const [selectedStage, setSelectedStage] = useState("tillering");
 
   const npkRecommendations: Record<string, Record<string, NPKRecommendation>> = {
-    cotton: {
-      flowering: {
-        crop: "Cotton",
-        stage: "Flowering Stage",
-        nitrogen: 90,
-        phosphorus: 60,
-        potassium: 40,
-        application: [
-          "Apply 60% nitrogen as basal dose",
-          "Apply remaining 40% nitrogen at flowering",
-          "Full phosphorus as basal dose",
-          "Potassium in 2 splits - basal and flowering"
-        ],
-        timing: "At 50% flowering stage",
-        cost: "₹3,200 per hectare"
-      },
-      vegetative: {
-        crop: "Cotton",
-        stage: "Vegetative Stage", 
-        nitrogen: 120,
-        phosphorus: 80,
-        potassium: 60,
-        application: [
-          "Apply full dose of phosphorus as basal",
-          "Apply 50% nitrogen as basal dose",
-          "Apply remaining nitrogen in 2 splits",
-          "Potassium in equal splits"
-        ],
-        timing: "30-35 days after sowing",
-        cost: "₹4,100 per hectare"
-      }
-    },
     wheat: {
       tillering: {
         crop: "Wheat",
@@ -101,6 +69,82 @@ const FertiliserOptimisation = () => {
         ],
         timing: "20-25 days after sowing",
         cost: "₹3,800 per hectare"
+      },
+      flowering: {
+        crop: "Wheat",
+        stage: "Flowering Stage",
+        nitrogen: 120,
+        phosphorus: 60,
+        potassium: 50,
+        application: [
+          "Apply remaining nitrogen at flowering",
+          "Monitor for disease symptoms",
+          "Ensure adequate water supply"
+        ],
+        timing: "At 50% flowering stage",
+        cost: "₹2,200 per hectare"
+      }
+    },
+    maize: {
+      vegetative: {
+        crop: "Maize",
+        stage: "Vegetative Stage",
+        nitrogen: 120,
+        phosphorus: 80,
+        potassium: 60,
+        application: [
+          "Apply full dose of phosphorus as basal",
+          "Apply 50% nitrogen as basal dose",
+          "Apply remaining nitrogen in 2 splits",
+          "Potassium in equal splits"
+        ],
+        timing: "30-35 days after sowing",
+        cost: "₹4,100 per hectare"
+      },
+      tasseling: {
+        crop: "Maize",
+        stage: "Tasseling Stage", 
+        nitrogen: 90,
+        phosphorus: 60,
+        potassium: 40,
+        application: [
+          "Apply remaining nitrogen before tasseling",
+          "Ensure proper moisture",
+          "Monitor for pest damage"
+        ],
+        timing: "At tasseling stage",
+        cost: "₹3,200 per hectare"
+      }
+    },
+    rice: {
+      transplanting: {
+        crop: "Rice",
+        stage: "Transplanting Stage",
+        nitrogen: 100,
+        phosphorus: 50,
+        potassium: 50,
+        application: [
+          "Apply full phosphorus as basal",
+          "Apply 25% nitrogen at transplanting",
+          "Split nitrogen in 3 applications",
+          "Potassium in 2 splits"
+        ],
+        timing: "At transplanting",
+        cost: "₹3,500 per hectare"
+      },
+      panicle: {
+        crop: "Rice",
+        stage: "Panicle Initiation",
+        nitrogen: 80,
+        phosphorus: 40,
+        potassium: 40,
+        application: [
+          "Apply nitrogen at panicle initiation",
+          "Maintain water level at 2-3 cm",
+          "Apply remaining potassium"
+        ],
+        timing: "At panicle initiation stage",
+        cost: "₹2,800 per hectare"
       }
     }
   };
@@ -152,7 +196,7 @@ const FertiliserOptimisation = () => {
     savings: "₹8,500 per season"
   };
 
-  const currentNPK = npkRecommendations[selectedCrop]?.[selectedStage] || npkRecommendations.cotton.flowering;
+  const currentNPK = npkRecommendations[selectedCrop]?.[selectedStage] || npkRecommendations.wheat.tillering;
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
@@ -206,9 +250,9 @@ const FertiliserOptimisation = () => {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="cotton">Cotton</SelectItem>
                     <SelectItem value="wheat">Wheat</SelectItem>
-                    <SelectItem value="soybean">Soybean</SelectItem>
+                    <SelectItem value="maize">Maize</SelectItem>
+                    <SelectItem value="rice">Rice</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -224,9 +268,12 @@ const FertiliserOptimisation = () => {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="vegetative">Vegetative Stage</SelectItem>
-                    <SelectItem value="flowering">Flowering Stage</SelectItem>
                     <SelectItem value="tillering">Tillering Stage</SelectItem>
+                    <SelectItem value="flowering">Flowering Stage</SelectItem>
+                    <SelectItem value="vegetative">Vegetative Stage</SelectItem>
+                    <SelectItem value="tasseling">Tasseling Stage</SelectItem>
+                    <SelectItem value="transplanting">Transplanting Stage</SelectItem>
+                    <SelectItem value="panicle">Panicle Initiation</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
