@@ -4,11 +4,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import Header from "@/components/Layout/Header";
 import { useToast } from "@/hooks/use-toast";
-import { MapPin, User, TreePine, Settings } from "lucide-react";
+import { useLocation } from "@/contexts/LocationContext";
+import { locationData, parseLocation } from "@/data/locations";
+import { MapPin, User, TreePine, Settings, Check, ChevronsUpDown, Globe } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 type UserRole = "farmer" | "krishi_kendra" | "agricultural_officer";
 type SoilType = "clay" | "sandy" | "loamy" | "black_cotton" | "red_laterite";
@@ -40,7 +46,11 @@ interface ProfileData {
 const ProfileSetup = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { setUserLocation } = useLocation();
   const [currentStep, setCurrentStep] = useState(1);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedLocation, setSelectedLocation] = useState<string>("");
+  const [open, setOpen] = useState(false);
   const [profileData, setProfileData] = useState<ProfileData>({
     name: "",
     phone: "",
@@ -127,10 +137,10 @@ const ProfileSetup = () => {
         }
         break;
       case 2:
-        if (!profileData.state || !profileData.district || !profileData.village) {
+        if (!selectedLocation) {
           toast({
             title: "Location Required",
-            description: "Please provide your complete location details",
+            description: "Please select your location from the dropdown",
             variant: "destructive"
           });
           return false;
@@ -151,6 +161,12 @@ const ProfileSetup = () => {
   };
 
   const handleSubmit = () => {
+    // Save location to global context if selected
+    if (selectedLocation) {
+      const locationData = parseLocation(selectedLocation);
+      setUserLocation(locationData);
+    }
+    
     // Save complete profile
     localStorage.setItem("userProfile", JSON.stringify(profileData));
     localStorage.removeItem("tempUserData");
@@ -164,6 +180,19 @@ const ProfileSetup = () => {
   };
 
   const progress = (currentStep / 4) * 100;
+
+  const filteredLocations = locationData.filter(location =>
+    location.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const groupedLocations = filteredLocations.reduce((groups, location) => {
+    const { state } = parseLocation(location);
+    if (!groups[state]) {
+      groups[state] = [];
+    }
+    groups[state].push(location);
+    return groups;
+  }, {} as Record<string, string[]>);
 
   return (
     <div className="min-h-screen bg-gradient-subtle">
@@ -279,47 +308,138 @@ const ProfileSetup = () => {
 
               {/* Step 2: Location Details */}
               {currentStep === 2 && (
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="state">State *</Label>
-                    <Select
-                      value={profileData.state}
-                      onValueChange={(value) => setProfileData({ ...profileData, state: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select your state" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="maharashtra">Maharashtra</SelectItem>
-                        <SelectItem value="karnataka">Karnataka</SelectItem>
-                        <SelectItem value="punjab">Punjab</SelectItem>
-                        <SelectItem value="haryana">Haryana</SelectItem>
-                        <SelectItem value="uttar_pradesh">Uttar Pradesh</SelectItem>
-                        <SelectItem value="gujarat">Gujarat</SelectItem>
-                        <SelectItem value="rajasthan">Rajasthan</SelectItem>
-                        <SelectItem value="madhya_pradesh">Madhya Pradesh</SelectItem>
-                      </SelectContent>
-                    </Select>
+                <div className="space-y-6">
+                  <div className="text-center">
+                    <div className="w-16 h-16 bg-gradient-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Globe className="h-8 w-8 text-primary-foreground" />
+                    </div>
+                    <h3 className="text-lg font-semibold mb-2">🌍 Select Your Location</h3>
+                    <p className="text-muted-foreground">Choose your state, district, or village to get region-specific recommendations</p>
                   </div>
-                  
+
+                  {/* Location Search */}
                   <div className="space-y-2">
-                    <Label htmlFor="district">District *</Label>
-                    <Input
-                      id="district"
-                      value={profileData.district}
-                      onChange={(e) => setProfileData({ ...profileData, district: e.target.value })}
-                      placeholder="Enter your district"
-                    />
+                    <Label className="text-sm font-medium text-foreground">
+                      Search Location *
+                    </Label>
+                    <Popover open={open} onOpenChange={setOpen}>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          aria-expanded={open}
+                          className="w-full justify-between h-12 text-left"
+                        >
+                          <div className="flex items-center space-x-2">
+                            <MapPin className="h-4 w-4 text-muted-foreground" />
+                            <span className={selectedLocation ? "text-foreground" : "text-muted-foreground"}>
+                              {selectedLocation ? parseLocation(selectedLocation).district + ", " + parseLocation(selectedLocation).state : "Select location..."}
+                            </span>
+                          </div>
+                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-full p-0" align="start">
+                        <Command>
+                          <CommandInput 
+                            placeholder="Search districts, states..." 
+                            value={searchQuery}
+                            onValueChange={setSearchQuery}
+                          />
+                          <CommandList className="max-h-[300px]">
+                            <CommandEmpty>No locations found.</CommandEmpty>
+                            {Object.entries(groupedLocations).map(([state, locations]) => (
+                              <CommandGroup key={state} heading={state}>
+                                {locations.slice(0, 10).map((location) => {
+                                  const { district } = parseLocation(location);
+                                  return (
+                                    <CommandItem
+                                      key={location}
+                                      value={location}
+                                      onSelect={() => {
+                                        setSelectedLocation(location);
+                                        const locationData = parseLocation(location);
+                                        setProfileData({ 
+                                          ...profileData, 
+                                          state: locationData.state,
+                                          district: locationData.district,
+                                          village: ""
+                                        });
+                                        setOpen(false);
+                                      }}
+                                    >
+                                      <Check
+                                        className={cn(
+                                          "mr-2 h-4 w-4",
+                                          selectedLocation === location ? "opacity-100" : "opacity-0"
+                                        )}
+                                      />
+                                      <div className="flex items-center space-x-2">
+                                        <span>{district}</span>
+                                        <Badge variant="secondary" className="text-xs">
+                                          {state}
+                                        </Badge>
+                                      </div>
+                                    </CommandItem>
+                                  );
+                                })}
+                              </CommandGroup>
+                            ))}
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
                   </div>
-                  
+
+                  {/* Selected Location Preview */}
+                  {selectedLocation && (
+                    <Card className="bg-primary/5 border-primary/20">
+                      <CardContent className="p-4">
+                        <div className="flex items-center space-x-2">
+                          <MapPin className="h-5 w-5 text-primary" />
+                          <div>
+                            <p className="font-semibold text-primary">Selected Location</p>
+                            <p className="text-sm text-muted-foreground">
+                              {parseLocation(selectedLocation).district}, {parseLocation(selectedLocation).state}
+                            </p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* Village/City Input */}
                   <div className="space-y-2">
-                    <Label htmlFor="village">Village/City *</Label>
+                    <Label htmlFor="village">Village/City (Optional)</Label>
                     <Input
                       id="village"
                       value={profileData.village}
                       onChange={(e) => setProfileData({ ...profileData, village: e.target.value })}
-                      placeholder="Enter your village or city"
+                      placeholder="Enter your village or city name"
                     />
+                  </div>
+
+                  {/* Benefits Section */}
+                  <div className="space-y-4">
+                    <h4 className="font-semibold text-foreground">Benefits of Location Selection:</h4>
+                    <div className="grid gap-3">
+                      <div className="flex items-center space-x-3 text-sm">
+                        <div className="w-2 h-2 bg-success rounded-full"></div>
+                        <span>Region-specific crop recommendations</span>
+                      </div>
+                      <div className="flex items-center space-x-3 text-sm">
+                        <div className="w-2 h-2 bg-success rounded-full"></div>
+                        <span>Local mandi prices and market trends</span>
+                      </div>
+                      <div className="flex items-center space-x-3 text-sm">
+                        <div className="w-2 h-2 bg-success rounded-full"></div>
+                        <span>Weather forecasts and agro-advisory</span>
+                      </div>
+                      <div className="flex items-center space-x-3 text-sm">
+                        <div className="w-2 h-2 bg-success rounded-full"></div>
+                        <span>Fertilizer optimization for local soil conditions</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
