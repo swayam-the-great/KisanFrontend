@@ -63,93 +63,159 @@ const CropAdvisor = () => {
 
   const cropRecommendations: CropRecommendation[] = [
     {
-      name: "Orange",
-      suitability: 53,
-      profitability: 85,
-      yield: "15-20 tonnes/acre",
-      investment: "₹80,000",
-      profit: "₹1,20,000",
+      name: "Cotton",
+      suitability: 85,
+      profitability: 78,
+      yield: "12-15 quintals/acre",
+      investment: "₹25,000",
+      profit: "₹45,000",
       riskLevel: 'low',
-      breakEvenTime: "18 months",
-      seasonality: "Year Round",
-      soilSuitability: 90,
-      waterRequirement: 70,
-      weatherTolerance: 85,
-      marketDemand: 80,
+      breakEvenTime: "6 months",
+      seasonality: "Kharif Season",
+      soilSuitability: 88,
+      waterRequirement: 75,
+      weatherTolerance: 82,
+      marketDemand: 85,
       advantages: [
-        "High market demand",
-        "Good export potential",
+        "Strong mandi demand",
         "Suitable for your soil type",
-        "Consistent pricing"
+        "Good fiber quality",
+        "Export potential"
       ],
       considerations: [
-        "Requires regular irrigation",
-        "Initial investment high",
-        "Pest management needed"
-      ],
-      marketPrices: [
-        { market: "Adimali", price: "₹12,000" },
-        { market: "Deesa", price: "₹11,625" },
-        { market: "Nashik", price: "₹11,500" }
-      ]
-    },
-    {
-      name: "Coconut",
-      suitability: 20,
-      profitability: 70,
-      yield: "80-120 nuts/tree/year",
-      investment: "₹50,000",
-      profit: "₹75,000",
-      riskLevel: 'medium',
-      breakEvenTime: "3-4 years",
-      seasonality: "Year Round",
-      soilSuitability: 60,
-      waterRequirement: 80,
-      weatherTolerance: 75,
-      marketDemand: 75,
-      advantages: [
-        "Multiple income streams",
-        "Long-term returns",
-        "Low maintenance after establishment"
-      ],
-      considerations: [
-        "Takes time to mature",
-        "Water intensive",
+        "Water requirement moderate",
+        "Pest management essential",
         "Market price fluctuations"
       ],
       marketPrices: [
-        { market: "Tumkur", price: "₹14,000" },
-        { market: "Doddaballa Pur", price: "₹12,500" }
+        { market: "Akola", price: "₹6,850" },
+        { market: "Amravati", price: "₹7,025" },
+        { market: "Nagpur", price: "₹6,900" }
       ]
     },
     {
-      name: "Pomegranate",
-      suitability: 7,
-      profitability: 90,
-      yield: "12-15 tonnes/acre",
-      investment: "₹1,00,000",
-      profit: "₹2,00,000",
-      riskLevel: 'high',
-      breakEvenTime: "2-3 years",
-      seasonality: "September - February",
-      soilSuitability: 40,
-      waterRequirement: 90,
-      weatherTolerance: 50,
-      marketDemand: 95,
+      name: "Tur (Pigeon Pea)",
+      suitability: 72,
+      profitability: 82,
+      yield: "8-12 quintals/acre",
+      investment: "₹18,000",
+      profit: "₹35,000",
+      riskLevel: 'low',
+      breakEvenTime: "5 months",
+      seasonality: "Kharif Season",
+      soilSuitability: 85,
+      waterRequirement: 60,
+      weatherTolerance: 80,
+      marketDemand: 88,
       advantages: [
-        "Premium pricing",
-        "High export demand",
-        "Excellent profitability"
+        "High modal prices",
+        "Low water requirement",
+        "Nitrogen fixation benefit",
+        "Stable market demand"
       ],
       considerations: [
-        "Not ideal for your soil",
-        "High water requirement",
-        "Weather sensitive",
-        "High initial investment"
+        "Susceptible to pod borer",
+        "Requires proper spacing",
+        "Storage management needed"
       ],
       marketPrices: [
-        { market: "Durg", price: "₹18,000" },
-        { market: "Warangal", price: "₹15,000" }
+        { market: "Akola", price: "₹4,030" },
+        { market: "Latur", price: "₹5,500" },
+        { market: "Solapur", price: "₹4,800" }
+      ]
+    },
+    {
+      name: "Wheat",
+      suitability: 68,
+      profitability: 65,
+      yield: "18-25 quintals/acre",
+      investment: "₹22,000",
+      profit: "₹28,000",
+      riskLevel: 'low',
+      breakEvenTime: "4 months",
+      seasonality: "Rabi Season",
+      soilSuitability: 75,
+      waterRequirement: 85,
+      weatherTolerance: 70,
+      marketDemand: 80,
+      advantages: [
+        "Stable demand",
+        "Government procurement",
+        "Good storage life",
+        "Multiple varieties available"
+      ],
+      considerations: [
+        "Higher water requirement",
+        "Temperature sensitive",
+        "Timely harvesting essential"
+      ],
+      marketPrices: [
+        { market: "Akola", price: "₹2,400" },
+        { market: "Pune", price: "₹2,700" },
+        { market: "Nashik", price: "₹2,550" }
+      ]
+    },
+    {
+      name: "Soybean",
+      suitability: 55,
+      profitability: 60,
+      yield: "10-15 quintals/acre",
+      investment: "₹20,000",
+      profit: "₹25,000",
+      riskLevel: 'medium',
+      breakEvenTime: "4 months",
+      seasonality: "Kharif Season",
+      soilSuitability: 65,
+      waterRequirement: 70,
+      weatherTolerance: 60,
+      marketDemand: 65,
+      advantages: [
+        "Oil extraction potential",
+        "Protein rich crop",
+        "Industrial demand",
+        "Export opportunities"
+      ],
+      considerations: [
+        "Limited current market data",
+        "Weather dependent",
+        "Pest management required",
+        "Storage challenges"
+      ],
+      marketPrices: [
+        { market: "Akola", price: "₹3,800" },
+        { market: "Indore", price: "₹4,200" },
+        { market: "Bhopal", price: "₹3,950" }
+      ]
+    },
+    {
+      name: "Jowar (Sorghum)",
+      suitability: 45,
+      profitability: 45,
+      yield: "12-18 quintals/acre",
+      investment: "₹15,000",
+      profit: "₹20,000",
+      riskLevel: 'medium',
+      breakEvenTime: "4 months",
+      seasonality: "Kharif/Rabi Season",
+      soilSuitability: 70,
+      waterRequirement: 50,
+      weatherTolerance: 85,
+      marketDemand: 40,
+      advantages: [
+        "Drought tolerant",
+        "Low input cost",
+        "Fodder value",
+        "Grown locally"
+      ],
+      considerations: [
+        "Limited market data available",
+        "Lower profitability",
+        "Processing required",
+        "Recommend with caution"
+      ],
+      marketPrices: [
+        { market: "Akola", price: "₹2,200" },
+        { market: "Solapur", price: "₹2,400" }
       ]
     }
   ];

@@ -1,4 +1,4 @@
-import { Sprout, Signal } from "lucide-react";
+import { Wheat, Leaf } from "lucide-react";
 
 interface HeaderProps {
   showLogo?: boolean;
@@ -13,8 +13,8 @@ const Header = ({ showLogo = true, title }: HeaderProps) => {
           {showLogo && (
             <div className="flex items-center space-x-3">
               <div className="relative">
-                <Sprout className="h-8 w-8 text-accent-light" />
-                <Signal className="h-4 w-4 text-primary-foreground absolute -top-1 -right-1" />
+                <Wheat className="h-8 w-8 text-accent-light" />
+                <Leaf className="h-4 w-4 text-primary-foreground absolute -top-1 -right-1" />
               </div>
               <div className="text-primary-foreground">
                 <h1 className="text-xl font-heading font-bold tracking-tight">

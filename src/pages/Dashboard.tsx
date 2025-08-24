@@ -161,7 +161,7 @@ const Dashboard = () => {
                   Recommended Crop: {topCrop.name} ({topCrop.suitability}%)
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  Based on your soil, location & weather conditions
+                  Optimal for your farm conditions
                 </p>
               </div>
               <Button 
@@ -276,6 +276,57 @@ const Dashboard = () => {
               </p>
             </CardContent>
           </Card>
+        </div>
+
+        {/* Farm Analysis Section */}
+        <div className="mb-8">
+          <h2 className="text-xl font-heading font-semibold mb-4">🌾 Farm Analysis</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+            <Card className="shadow-card">
+              <CardContent className="p-4 text-center">
+                <Sprout className="h-8 w-8 text-green-600 mx-auto mb-2" />
+                <p className="text-sm text-muted-foreground">Crop Health Status</p>
+                <p className="text-lg font-bold text-green-600">Healthy</p>
+                <p className="text-xs text-muted-foreground">85% Score</p>
+              </CardContent>
+            </Card>
+            
+            <Card className="shadow-card">
+              <CardContent className="p-4 text-center">
+                <Droplets className="h-8 w-8 text-blue-600 mx-auto mb-2" />
+                <p className="text-sm text-muted-foreground">Soil Nutrient Levels</p>
+                <p className="text-lg font-bold text-blue-600">Balanced</p>
+                <p className="text-xs text-muted-foreground">NPK: 7.2-5.8-6.1</p>
+              </CardContent>
+            </Card>
+            
+            <Card className="shadow-card">
+              <CardContent className="p-4 text-center">
+                <Droplets className="h-8 w-8 text-cyan-600 mx-auto mb-2" />
+                <p className="text-sm text-muted-foreground">Water Usage Efficiency</p>
+                <p className="text-lg font-bold text-cyan-600">78%</p>
+                <p className="text-xs text-muted-foreground">Optimal utilization</p>
+              </CardContent>
+            </Card>
+            
+            <Card className="shadow-card">
+              <CardContent className="p-4 text-center">
+                <BarChart3 className="h-8 w-8 text-yellow-600 mx-auto mb-2" />
+                <p className="text-sm text-muted-foreground">Pest/Disease Risk</p>
+                <p className="text-lg font-bold text-yellow-600">Low</p>
+                <p className="text-xs text-muted-foreground">Preventive action</p>
+              </CardContent>
+            </Card>
+            
+            <Card className="shadow-card">
+              <CardContent className="p-4 text-center">
+                <TrendingUp className="h-8 w-8 text-green-600 mx-auto mb-2" />
+                <p className="text-sm text-muted-foreground">Profitability Estimate</p>
+                <p className="text-lg font-bold text-green-600">₹45K</p>
+                <p className="text-xs text-muted-foreground">6 months ROI</p>
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
         {/* Additional Features */}
