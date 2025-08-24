@@ -184,7 +184,7 @@ const CropAdvisor = () => {
 
   return (
     <div className="min-h-screen bg-gradient-subtle pb-20">
-      <Header title="AI-Powered Crop Advisor" showLogo={false} />
+      <Header title="Crop Advisor" showLogo={false} />
       
       <main className="container mx-auto px-4 py-6">
         {/* User Profile Section */}
@@ -248,7 +248,7 @@ const CropAdvisor = () => {
           <CardHeader className="bg-gradient-to-r from-primary/5 to-primary/10">
             <CardTitle className="flex items-center space-x-2">
               <Sprout className="h-6 w-6 text-primary" />
-              <span>AI-Powered Recommendations</span>
+              <span>Smart Recommendations</span>
             </CardTitle>
             <CardDescription>
               Based on your location, soil type, weather forecast, and market demand analysis

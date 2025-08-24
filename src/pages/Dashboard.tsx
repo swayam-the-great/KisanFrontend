@@ -265,31 +265,31 @@ const Dashboard = () => {
           <Card className="shadow-card">
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
-                <Sprout className="h-5 w-5" />
-                <span>Farm Advisory</span>
+                <TrendingUp className="h-5 w-5" />
+                <span>Yield Predictor</span>
               </CardTitle>
               <CardDescription>
-                Personalized recommendations for your farm
+                Expected yield based on past 7 days weather & conditions
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
                 <div className="p-3 bg-success/10 rounded-lg border border-success/20">
                   <p className="text-sm font-medium text-success-foreground">
-                    ✅ Good time for {topCrop.name} sowing
+                    📈 Predicted Yield: 2,850 kg/hectare for {topCrop.name}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Based on weather and soil conditions
+                    87% confidence score based on weather & soil data
                   </p>
                 </div>
-                <div className="p-3 bg-warning/10 rounded-lg border border-warning/20">
-                  <p className="text-sm font-medium text-warning-foreground">
-                    ⚠️ Monitor pest activity
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Increased risk due to humidity levels
-                  </p>
-                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full"
+                  onClick={() => navigate("/yield-predictor")}
+                >
+                  View Detailed Analysis
+                </Button>
               </div>
             </CardContent>
           </Card>
