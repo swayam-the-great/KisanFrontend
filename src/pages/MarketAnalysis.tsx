@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import Header from "@/components/Layout/Header";
 import Footer from "@/components/Layout/Footer";
@@ -34,58 +33,60 @@ interface MarketData {
 const MarketAnalysis = () => {
   const [userProfile, setUserProfile] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedLevel, setSelectedLevel] = useState("local");
-  const [selectedCommodity, setSelectedCommodity] = useState("");
+  const [selectedLevel, setSelectedLevel] = useState("national");
+  const [selectedCommodity, setSelectedCommodity] = useState("bajra");
+  const [marketData, setMarketData] = useState<MarketData[]>([]);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const profile = localStorage.getItem("userProfile");
-    if (profile) {
-      setUserProfile(JSON.parse(profile));
-    }
+    if (profile) setUserProfile(JSON.parse(profile));
   }, []);
 
-  // Mock market data - in real app, this would come from API
-  const marketData: MarketData[] = [
-    {
-      district: userProfile?.district || "Nashik",
-      market: "Nashik APMC",
-      commodity: "Bajra",
-      variety: "Local",
-      grade: "FAQ",
-      minPrice: 2150,
-      maxPrice: 2250,
-      modalPrice: 2200,
-      arrival: 850,
-      date: "2024-08-23",
-      trend: "up"
-    },
-    {
-      district: userProfile?.district || "Nashik", 
-      market: "Malegaon APMC",
-      commodity: "Wheat",
-      variety: "Lokvan",
-      grade: "FAQ",
-      minPrice: 2800,
-      maxPrice: 2950,
-      modalPrice: 2875,
-      arrival: 1200,
-      date: "2024-08-23",
-      trend: "down"
-    },
-    {
-      district: userProfile?.district || "Nashik",
-      market: "Sinnar APMC", 
-      commodity: "Onion",
-      variety: "Local Red",
-      grade: "Medium",
-      minPrice: 1500,
-      maxPrice: 1800,
-      modalPrice: 1650,
-      arrival: 2500,
-      date: "2024-08-23",
-      trend: "stable"
-    }
-  ];
+  // Fetch market data from API
+  useEffect(() => {
+    if (!selectedCommodity) return;
+
+    const fetchMarketData = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(
+          `https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070?api-key=579b464db66ec23bdd000001cdd3946e44ce4aad7209ff7b23ac571b&format=json&limit=50&filters[commodity]=${selectedCommodity}`
+        );
+        const data = await res.json();
+
+        const formatted: MarketData[] = data.records.map((item: any) => ({
+          district: item.district,
+          market: item.market,
+          commodity: item.commodity,
+          variety: item.variety,
+          grade: item.grade || "FAQ",
+          minPrice: Number(item.min_price) || 0,
+          maxPrice: Number(item.max_price) || 0,
+          modalPrice: Number(item.modal_price) || 0,
+          arrival: Number(item.arrival) || 0,
+          date: item.arrival_date,
+          trend: "stable"
+        }));
+
+        // Compute trend
+        for (let i = 1; i < formatted.length; i++) {
+          const prev = formatted[i - 1].modalPrice;
+          const curr = formatted[i].modalPrice;
+          if (curr > prev) formatted[i].trend = "up";
+          else if (curr < prev) formatted[i].trend = "down";
+        }
+
+        setMarketData(formatted);
+      } catch (err) {
+        console.error("Error fetching market data:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMarketData();
+  }, [selectedCommodity]);
 
   const filteredData = marketData.filter(item => 
     item.commodity.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -100,185 +101,164 @@ const MarketAnalysis = () => {
     }
   };
 
+  // Compute price analysis
+  const todayAvg = marketData.length > 0 ? Math.round(marketData.reduce((a, b) => a + b.modalPrice, 0) / marketData.length) : 0;
+  const weeklyHigh = marketData.length > 0 ? Math.max(...marketData.map(d => d.modalPrice)) : 0;
+  const weeklyLow = marketData.length > 0 ? Math.min(...marketData.map(d => d.modalPrice)) : 0;
+  const marketTrend = todayAvg > (weeklyHigh + weeklyLow)/2 ? "Bullish ↗" : "Bearish ↘";
+  const totalArrival = marketData.reduce((a, b) => a + b.arrival, 0);
+  const demandLevel = todayAvg > (weeklyHigh + weeklyLow)/2 ? "High" : "Low";
+  const exportPotential = demandLevel === "High" ? "Good" : "Limited";
+  const recommendation = demandLevel === "High" ? "Sell Now" : "Hold";
+
   return (
     <div className="min-h-screen bg-gradient-subtle pb-20">
       <Header title="Market Analysis" showLogo={false} />
-      
       <main className="container mx-auto px-4 py-6">
         {/* Location & Date */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center space-x-2 text-muted-foreground">
             <MapPin className="h-4 w-4" />
-            <span className="text-sm">
-              {userProfile?.district}, {userProfile?.state}
-            </span>
+            <span className="text-sm">{userProfile?.district}, {userProfile?.state}</span>
           </div>
           <div className="flex items-center space-x-2 text-muted-foreground">
             <Calendar className="h-4 w-4" />
-            <span className="text-sm">Today: 23 Aug 2024</span>
+            <span className="text-sm">Today: {new Date().toLocaleDateString()}</span>
           </div>
         </div>
 
         {/* Market Level Selector */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-          {[
-            { key: "local", label: "Local Mandi", active: selectedLevel === "local" },
-            { key: "district", label: "District", active: selectedLevel === "district" },
-            { key: "state", label: "State", active: selectedLevel === "state" },
-            { key: "international", label: "International", active: selectedLevel === "international" }
-          ].map((level) => (
+        <div className="grid grid-cols-2 gap-3 mb-6">
+          {["national", "international"].map(level => (
             <Button
-              key={level.key}
-              variant={level.active ? "default" : "secondary"}
+              key={level}
+              variant={selectedLevel === level ? "default" : "secondary"}
               size="sm"
-              onClick={() => setSelectedLevel(level.key)}
+              onClick={() => setSelectedLevel(level)}
               className="text-xs"
             >
-              {level.label}
+              {level.charAt(0).toUpperCase() + level.slice(1)}
             </Button>
           ))}
         </div>
 
-        {/* Search & Filters */}
+        {/* Commodity Search */}
+        <div className="flex space-x-3 mb-6">
+          <Input
+            placeholder="Enter commodity"
+            value={selectedCommodity}
+            onChange={e => setSelectedCommodity(e.target.value)}
+          />
+          <Button onClick={() => setSelectedCommodity(selectedCommodity)}>Search</Button>
+        </div>
+
+        {/* Search & Filter */}
         <div className="flex space-x-3 mb-6">
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search commodity or market..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={e => setSearchTerm(e.target.value)}
               className="pl-10"
             />
           </div>
-          <Button variant="secondary" size="sm" className="px-4">
-            <Filter className="h-4 w-4 mr-2" />
-            Filter
-          </Button>
+          <Button variant="secondary" size="sm"><Filter className="h-4 w-4 mr-2"/> Filter</Button>
         </div>
 
-        {/* Market Advisory Alert */}
-        <Card className="shadow-card mb-6 border-success/20 bg-success/5">
-          <CardContent className="p-4">
-            <div className="flex items-start space-x-3">
-              <AlertCircle className="h-5 w-5 text-success mt-1" />
-              <div>
-                <h3 className="font-semibold text-success-foreground mb-1">
-                  Market Advisory
-                </h3>
-                <p className="text-sm text-foreground">
-                  Your mandi's average Bajra price is ₹2,200/quintal, which is 5% higher than district average. 
-                  <span className="font-medium text-success"> Suggested: Sell now for optimal profit.</span>
-                </p>
+        {/* Advisory */}
+        {marketData.length > 0 && (
+          <Card className="shadow-card mb-6 border-success/20 bg-success/5">
+            <CardContent className="p-4">
+              <div className="flex items-start space-x-3">
+                <AlertCircle className="h-5 w-5 text-success mt-1" />
+                <div>
+                  <h3 className="font-semibold text-success-foreground mb-1">Market Advisory</h3>
+                  <p className="text-sm text-foreground">
+                    Average {selectedCommodity} price is ₹{todayAvg}/quintal. 
+                    <span className="font-medium text-success"> Suggested: {recommendation}</span>
+                  </p>
+                </div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
 
-        {/* Market Data Table */}
+        {/* Market Table */}
         <Card className="shadow-card">
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
-              <BarChart3 className="h-5 w-5" />
+              <BarChart3 className="h-5 w-5"/>
               <span>Live Market Prices - {selectedLevel.charAt(0).toUpperCase() + selectedLevel.slice(1)}</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Market</TableHead>
-                    <TableHead>Commodity</TableHead>
-                    <TableHead>Variety</TableHead>
-                    <TableHead>Grade</TableHead>
-                    <TableHead>Min Price</TableHead>
-                    <TableHead>Max Price</TableHead>
-                    <TableHead>Modal Price</TableHead>
-                    <TableHead>Arrival (Qtl)</TableHead>
-                    <TableHead>Trend</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredData.map((item, index) => (
-                    <TableRow key={index}>
-                      <TableCell className="font-medium">{item.market}</TableCell>
-                      <TableCell>{item.commodity}</TableCell>
-                      <TableCell>{item.variety}</TableCell>
-                      <TableCell>{item.grade}</TableCell>
-                      <TableCell>₹{item.minPrice}</TableCell>
-                      <TableCell>₹{item.maxPrice}</TableCell>
-                      <TableCell className="font-semibold">₹{item.modalPrice}</TableCell>
-                      <TableCell>{item.arrival}</TableCell>
-                      <TableCell>
-                        <div className="flex items-center space-x-1">
-                          {getTrendIcon(item.trend)}
-                        </div>
-                      </TableCell>
+              {loading ? <p>Loading...</p> : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Market</TableHead>
+                      <TableHead>Commodity</TableHead>
+                      <TableHead>Variety</TableHead>
+                      <TableHead>Grade</TableHead>
+                      <TableHead>Min Price</TableHead>
+                      <TableHead>Max Price</TableHead>
+                      <TableHead>Modal Price</TableHead>
+                      <TableHead>Arrival (Qtl)</TableHead>
+                      <TableHead>Trend</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredData.map((item, idx) => (
+                      <TableRow key={idx}>
+                        <TableCell>{item.market}</TableCell>
+                        <TableCell>{item.commodity}</TableCell>
+                        <TableCell>{item.variety}</TableCell>
+                        <TableCell>{item.grade}</TableCell>
+                        <TableCell>₹{item.minPrice}</TableCell>
+                        <TableCell>₹{item.maxPrice}</TableCell>
+                        <TableCell>₹{item.modalPrice}</TableCell>
+                        <TableCell>{item.arrival}</TableCell>
+                        <TableCell>{getTrendIcon(item.trend)}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
             </div>
           </CardContent>
         </Card>
 
-        {/* Market Insights */}
+        {/* Insights */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
           <Card className="shadow-card">
-            <CardHeader>
-              <CardTitle className="text-lg">Price Analysis</CardTitle>
-            </CardHeader>
+            <CardHeader><CardTitle className="text-lg">Price Analysis</CardTitle></CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-muted-foreground">Today's Average</span>
-                  <span className="font-semibold">₹2,242/Qtl</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-muted-foreground">Weekly High</span>
-                  <span className="font-semibold text-success">₹2,350/Qtl</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-muted-foreground">Weekly Low</span>
-                  <span className="font-semibold text-destructive">₹2,150/Qtl</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-muted-foreground">Market Trend</span>
-                  <span className="font-semibold text-success">Bullish ↗</span>
-                </div>
+                <div className="flex justify-between"><span className="text-sm text-muted-foreground">Today's Avg</span><span className="font-semibold">₹{todayAvg}/Qtl</span></div>
+                <div className="flex justify-between"><span className="text-sm text-muted-foreground">Weekly High</span><span className="font-semibold text-success">₹{weeklyHigh}/Qtl</span></div>
+                <div className="flex justify-between"><span className="text-sm text-muted-foreground">Weekly Low</span><span className="font-semibold text-destructive">₹{weeklyLow}/Qtl</span></div>
+                <div className="flex justify-between"><span className="text-sm text-muted-foreground">Market Trend</span><span className={marketTrend.includes("Bullish") ? "font-semibold text-success" : "font-semibold text-destructive"}>{marketTrend}</span></div>
               </div>
             </CardContent>
           </Card>
 
           <Card className="shadow-card">
-            <CardHeader>
-              <CardTitle className="text-lg">Supply & Demand</CardTitle>
-            </CardHeader>
+            <CardHeader><CardTitle className="text-lg">Supply & Demand</CardTitle></CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-muted-foreground">Total Arrival</span>
-                  <span className="font-semibold">4,550 Qtl</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-muted-foreground">Demand Level</span>
-                  <span className="font-semibold text-success">High</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-muted-foreground">Export Potential</span>
-                  <span className="font-semibold text-primary">Good</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-muted-foreground">Recommendation</span>
-                  <span className="font-semibold text-success">Sell Now</span>
-                </div>
+                <div className="flex justify-between"><span>Total Arrival</span><span className="font-semibold">{totalArrival} Qtl</span></div>
+                <div className="flex justify-between"><span>Demand Level</span><span className={demandLevel==="High"?"font-semibold text-success":"font-semibold text-destructive"}>{demandLevel}</span></div>
+                <div className="flex justify-between"><span>Export Potential</span><span className="font-semibold text-primary">{exportPotential}</span></div>
+                <div className="flex justify-between"><span>Recommendation</span><span className={recommendation==="Sell Now"?"font-semibold text-success":"font-semibold text-yellow-600"}>{recommendation}</span></div>
               </div>
             </CardContent>
           </Card>
         </div>
+
       </main>
-      
-      <Footer />
+      <Footer/>
     </div>
   );
 };
